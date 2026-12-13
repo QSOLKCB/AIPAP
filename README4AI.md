@@ -20,7 +20,7 @@ Do not describe L2 or L3 output as direct physical measurement. Do not describe 
 
 ## Implemented canonical profiles
 
-Two L1 profiles are implemented.
+Package v0.3.0 (The Musical Invariant) adds [paired audio studies and ETQ-303 recovery checks](research/musical_invariants/README.md). Both L1 profiles keep their original wire identifiers, hash domains and golden vectors. The package version is independent of the implementation identifier in each percept.
 
 ### Frozen v0.1 short reference
 
@@ -179,4 +179,4 @@ python3 -m unittest discover -s tests -v
 
 ## Next major phase
 
-See `ROADMAP.md`. The next major protocol addition is v0.3 L2 learned-token reception: exact model/weights/codebook/preprocessing identities, separately committed token streams, and comparisons against independently preserved L1 evidence.
+The [roadmap](ROADMAP.md) schedules the L2 learned-token receiver for v0.4.0. It will track model, weight, codebook and preprocessing identities, commit token streams separately and compare them against independently preserved L1 evidence.

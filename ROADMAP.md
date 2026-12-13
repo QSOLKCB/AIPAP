@@ -85,7 +85,16 @@ The three-frame mono check in specification section 8.1 is exact for its weighte
 
 v0.2 remains Layer 1 deterministic acoustic observation. It does not introduce learned tokenization or semantic interpretation.
 
-## v0.3.0 - L2 learned-token receiver
+## v0.3.0 - The Musical Invariant
+
+- [x] Adopt the `aipap` package and CLI name while preserving the v0.1 and v0.2 wire identifiers, schemas, hash domains and golden vectors.
+- [x] Publish [three paired audio studies](research/musical_invariants/README.md) with six verified compact percept identities, replay instructions and controls for pitch and timing.
+- [x] Verify the recovered ETQ-303 deposit, its 303 events and 5,364 lifted edges independently of the audio comparisons.
+- [x] Provide a [quick start](README.md#quick-start) that reproduces the v0.2 golden percept and verifies a full spectral sidecar.
+
+This research release retains the existing L1 profiles. The exploratory comparisons run separately from canonical analysis. L2 remains unimplemented.
+
+## v0.4.0 - L2 learned-token receiver
 
 - [ ] Define model-manifest schema.
 - [ ] Bind architecture, weights, codebooks, preprocessing, runtime, and token stream to hashes.
@@ -94,7 +103,7 @@ v0.2 remains Layer 1 deterministic acoustic observation. It does not introduce l
 - [ ] Define deterministic/reference inference expectations separately from accelerator replay expectations.
 - [ ] Compare L2 similarity against L1 physical/spectral similarity without equating them.
 
-## v0.4.0 - Cross-modal receivers
+## v0.5.0 - Cross-modal receivers
 
 - [ ] Visual spectral-field receiver.
 - [ ] Haptic/vibrotactile receiver.
@@ -102,14 +111,14 @@ v0.2 remains Layer 1 deterministic acoustic observation. It does not introduce l
 - [ ] Receiver-neutral event interface.
 - [ ] Accessibility evaluation protocol.
 
-## v0.5.0 - Human perceptual correspondence
+## v0.6.0 - Human perceptual correspondence
 
 - [ ] Dataset format for voluntary human perceptual reports.
 - [ ] Keep reports at L4 and statistical models at L3.
 - [ ] Measure correlations between deterministic L1 features, L2 tokens, and human labels.
 - [ ] Define uncertainty and inter-rater disagreement explicitly.
 
-## v0.6.0 - Formal assurance
+## v0.7.0 - Formal assurance
 
 - [ ] Freeze mature transform definitions suitable for proof.
 - [ ] Add Lean 4 reference formalization for transform invariants that are actually suitable for proof.

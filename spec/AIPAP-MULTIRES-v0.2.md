@@ -1,6 +1,6 @@
 # AIPAP Multi-Resolution Deterministic Observation v0.2
 
-Status: **reference profile candidate for repository release v0.2.0**
+Status: **reference profile introduced in v0.2.0**
 
 This specification extends Layer 1 without modifying the frozen v0.1 profile.
 
@@ -503,7 +503,7 @@ The core schema is `qsol-map-percept-core-v0.2` and envelope schema is `qsol-map
 SHA256(UTF8("QSOL-MAP/PERCEPT/v0.2") + NUL + canonical_percept_core_bytes)
 ```
 
-Identity-bearing JSON remains float-free. Large exact integers are decimal strings. The implementation identifier is `qsol-map-python-reference-0.2.0` and package version is `0.2.0`.
+Identity-bearing JSON remains float-free. Large exact integers are decimal strings. The v0.2 implementation identifier is `qsol-map-python-reference-0.2.0`. This value is part of the percept core and stays fixed across compatible package releases. The installed package version is available separately as `aipap.__version__`.
 
 ## 10. Verification contract
 

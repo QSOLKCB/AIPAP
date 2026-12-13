@@ -7,7 +7,9 @@
 
 [Quick start](#quick-start) · [Three music studies](#the-musical-invariant) · [Verification](#what-verification-establishes) · [Specification](spec/AIPAP-MULTIRES-v0.2.md) · [Roadmap](ROADMAP.md)
 
-The current **v0.2.0** reference measures spectra at two time scales, detects short rises in energy and compares channels without downmixing. It calls the resulting record a **percept**. A percept can tell you where energy rose in a recording. Identifying a banjo, describing a mood or asking what a listener heard requires different evidence.
+**v0.3.0 · [The Musical Invariant](#the-musical-invariant)** brings three paired audio studies and ETQ-303 archive checks to AIPAP. The package retains the v0.1 and v0.2 observation profiles and their original hashes. Learned tokenisation remains [planned work](ROADMAP.md).
+
+The v0.2 profile measures spectra at two time scales, detects short rises in energy and compares channels without downmixing. It calls the resulting record a **percept**. A percept can tell you where energy rose in a recording. Identifying a banjo, describing a mood or asking what a listener heard requires different evidence.
 
 ## Quick start
 

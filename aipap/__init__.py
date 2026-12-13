@@ -1,3 +1,4 @@
 """AIPAP reference package."""
 
-__version__ = "0.2.0"
+# Package releases and the implementation IDs in percepts are versioned separately.
+__version__ = "0.3.0"
