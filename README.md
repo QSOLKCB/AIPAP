@@ -11,6 +11,8 @@
 
 The v0.2 profile measures spectra at two time scales, detects short rises in energy and compares channels without downmixing. It calls the resulting record a **percept**. A percept can tell you where energy rose in a recording. Identifying a banjo, describing a mood or asking what a listener heard requires different evidence.
 
+[The Musical Invariant II](research/musical_ii/README.md) tests an experimental pitch and timing signature. It distinguished many controlled phrases and abstained on all three finished songs. The [working manuscript](research/musical_ii/manuscript.md) includes the negative controls and the boundaries of the exact time result.
+
 ## Quick start
 
 ### Reproduce a known result
