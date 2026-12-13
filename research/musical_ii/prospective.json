@@ -1,0 +1,18 @@
+{
+  "study": "musical-ii-blind-1",
+  "status": "prospective",
+  "blocks": 4,
+  "pairs_per_block": 4,
+  "conditions_per_block": ["unchanged", "tempo", "pitch", "both"],
+  "generator_request": {"tempo_duration_ratio": [6,7], "pitch_semitones": 3},
+  "source_matching": "independent new renders, same synthesis family, 25 s, same 10 BPM bin, same octave of median score frequency",
+  "primary": "joint correct decisions out of 16 at offset zero",
+  "analysis": {"rate": 8000, "samples": 200000, "offsets": [0,2000], "window": 32000,
+    "song_start_samples_inclusive": [0,160000,16000], "attack_time_scale": [0.6666666666666666,1.5],
+    "attack_frequency_scale": [0.5,2], "attack_minimum_count": 4, "gap_error": 0.04, "interval_cents": 55,
+    "dense_start_samples_inclusive": [0,144000,1000], "dense_time_scales": [[3,4],[6,7],[1,1],[7,6],[4,3]],
+    "dense_max_shift_cents": 1200, "cutoffs": {"joint":0.5,"waveform":0.6,"spectral":0.9,"dense":0.5},
+    "minimum_margin": 0.05, "score_decimal_places": 9, "top_k": [1,2]},
+  "endpoints": ["correct", "incorrect", "ambiguous", "abstain", "missing_pairs", "top1", "top2", "false_hits", "false_rate"],
+  "retention": "retain every generation and failure, no replacements or tuning"
+}

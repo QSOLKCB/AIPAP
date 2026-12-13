@@ -1,0 +1,43 @@
+{
+  "AIPAP_archive_tree": "5a3cb02727d7bb8ffdb951c09fd2187c49549b4c",
+  "AIPAP_feature_cost_code": {
+    "commit": "747b8a59d87af72057d13effd5e14f7c610e60d9",
+    "tree": "1e704db8ec3b6814f14d0cbdc68ba9d50f1919a9"
+  },
+  "AIPAP_first_synthetic_code": {
+    "commit": "147ade7798a96f561fef0358cf6b196cb0cef8eb",
+    "tree": "8580c822496a2c4eb0b3297b4b1aa318c7841eb8"
+  },
+  "AIPAP_implementation_replay": {
+    "commit": "a72184e96733a0f59804887bb3c8bf6574ac2aa7",
+    "tree": "21fcab77c04a78d2cef1a0b3e18243f45fb18cca"
+  },
+  "AIPAP_v0_3_0": {
+    "commit": "916d72eb3058af3d5e29f114d99a2e3f31737432",
+    "tree": "58b4e4b10fb44baac761504666b805ae9ddabbde"
+  },
+  "INV011_PR16": {
+    "commit": "1be1c55a3c058f17dc8d7163b945d8caa6581bae",
+    "tree": "b63c8d9582be8559368d75ba5cc9df34aa2c488f"
+  },
+  "config_sha256": "5fe363dbc260cfabcc58c16803d93db8e58d0d51e5ea6261868f7502c70225ba",
+  "default_heads_at_inspection": {
+    "AIPAP": {
+      "commit": "916d72eb3058af3d5e29f114d99a2e3f31737432",
+      "tree": "58b4e4b10fb44baac761504666b805ae9ddabbde"
+    },
+    "INVARIANT": {
+      "commit": "1b426b5c737e833d31fb4790982fce75c360d34b",
+      "tree": "277409cb7de9ef3151964b6d2221ada8d5b66c01"
+    },
+    "QSOL-IMC": {
+      "commit": "5928a6de552cdd1372113f97781eca6b3a6cd032",
+      "tree": "2c149847865fcb350b24f6fda14851f908b280be"
+    },
+    "SONIFICATION": {
+      "commit": "2ca65c6540d7051a77ed571b83f5a9df453094ec",
+      "tree": "96257d5a3beedfc34615226e6f2127d2fb77d2ac"
+    }
+  },
+  "freeze_sha256": "06606b21c5b1c877e68b4b5dd3543595f6d8625e263b886fbb71d7285853abc5"
+}

@@ -1,0 +1,88 @@
+{
+  "archive_sha256": {
+    "ETQ303.sha256": "c78ffabf3857b3b022d236306b5af4efaa723b741e56e312e7ce886af96f75a9",
+    "README.md": "e3c72af29965d1640b663c1647ce36cb3dcfcad49f4f689f130b6235ca5918c6",
+    "SHA256SUMS": "4e5407cd311c3f253599903aff3c67fbc25aed1e62eb8663e957bf3543961faa",
+    "check_archive.py": "83b2cc5ef31b5bd8658fbc87bed4509b8713d5419dc57b0b262774fe4daa256f",
+    "check_dsp.py": "c8aa753b44f5a193cf78070643cd555ac4b4cd2b22ef225b23932ce3ae618d7a",
+    "measure.py": "570f011673450bb7fceb559dadc32ad5330ebbca479242015c9db931f0f30303",
+    "ngc.json": "c9ae8f54bd199fae27c4633af13363407fe248e130401c834a5e5ee56bc211f3",
+    "pursuit.json": "b8070925bc11516b3dc9dd74cd549bec08aabcdbd6c71d3d28a7a7873213871f",
+    "replay.py": "e29613a9e26e94d8a3ac46bc1265deedd59b7390a6b2fd69fdd6ec1910055641",
+    "ride.json": "b3d963b4e871e9c5bb68c526266957225309e677d6259b6c15b808c85cfd4ccc",
+    "timing.json": "4f6fea4821b3ff79e544cf5cdbf0473e4d78c2bb4964f6c24f107032c2dbad0f"
+  },
+  "astra": "NOT RUN",
+  "blind": "NOT RUN",
+  "etq303": {
+    "edges": 5364,
+    "events": 303,
+    "record_files": 7,
+    "scope": "separate workbook and deposit checks only",
+    "sites": 101,
+    "status": "PASS",
+    "zip_members": 6
+  },
+  "executed_on": "2026-12-13",
+  "historical_versions_reported": {
+    "ffmpeg": "7.1.6",
+    "numpy": "2.3.5",
+    "python": "3.12.16",
+    "scipy": "1.17.0"
+  },
+  "host": {
+    "cpu": "AMD Ryzen 9 5950X",
+    "ffmpeg": "8.0.1-3ubuntu2",
+    "git": "2.53.0",
+    "numpy": "2.3.5",
+    "other_test_python": "3.14.4",
+    "python": "3.12.13",
+    "scipy": "1.17.0",
+    "system": "Ubuntu 26.04.1 LTS x86_64",
+    "uv": "0.13.9"
+  },
+  "human_panel": "NOT RUN",
+  "new_lean": "NOT RUN",
+  "replay": {
+    "auxiliary_comparisons_passed": [
+      "ngc",
+      "pursuit",
+      "ride",
+      "timing controls"
+    ],
+    "exit_code": 0,
+    "float_atol": 1e-09,
+    "float_rtol": 1e-09,
+    "full_spectral_sidecars": "NOT RUN",
+    "regenerated_private_packets": 6,
+    "replay_stdout_sha256": "ccf663282e42d936fa3d404712252b26fc85947b6388dc94c235702880fa3274",
+    "stderr_bytes": 0,
+    "verified_file_wav_pcm_percept_chains": 6
+  },
+  "synthetic_rehearsal": {
+    "scope": "copy pairs for software verification only",
+    "sha256": {
+      "key.json": "215a898152288ee897d8a625d579569213f81254eaa7da5625b3a3a89af0e890",
+      "reveal/evaluation.json": "98501dbfc4e13bfc78d2eeeffc6e8df93821d2c56edd32ae1a8dba32bff55793",
+      "roster.json": "98947e10a8259649b79f65d2f8b9341f335ce1e84a8f9d7d4b2b37210dda5e24",
+      "run/scores.json": "e72f207a0edcbef77896b055b2c6c02a3ed4952d3cb74afbf17f0f5a7e06b18d"
+    },
+    "status": "PASS"
+  },
+  "verification": {
+    "implementation": {
+      "commit": "a72184e96733a0f59804887bb3c8bf6574ac2aa7",
+      "tree": "21fcab77c04a78d2cef1a0b3e18243f45fb18cca"
+    },
+    "matched_second_run_sha256": {
+      "development.json": "ef6be88ad8bde79bcdbe2aa8095c3139cdcf529840d98b37c1f5dc67584afd97",
+      "replay.txt": "ccf663282e42d936fa3d404712252b26fc85947b6388dc94c235702880fa3274",
+      "secondary.json": "4169a1af67e1373f055a4e79500f0ffed948abbb3a782ad67f554352ebaa2ca9",
+      "synthetic.json": "6d520ef5d101a2d8bca005ee2907992c74c6c9ca0e6cf3473bd047b211214dd7",
+      "truth.json": "c369108e3811d2204bb1a0c44ef27c4fe983e5647a11d558db5c6a8bd6a40661"
+    },
+    "optional_dsp_tests": 3,
+    "python312": 222,
+    "python314": 222
+  }
+}
