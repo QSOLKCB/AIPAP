@@ -1,340 +1,199 @@
-# AIPAP
+# AIPAP · AI Perception Audio Protocol
 
-**AI Perception Audio Protocol**
+[![Reference tests](https://github.com/QSOLKCB/AIPAP/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/QSOLKCB/AIPAP/actions/workflows/test.yml?query=branch%3Amain)
+[![Licence](https://img.shields.io/badge/licence-Apache%202.0-blue.svg)](LICENSE)
 
-AIPAP is an experimental protocol and deterministic reference implementation for representing audio as machine-readable acoustic evidence before learned tokenization, semantic interpretation, or human perceptual reporting is applied.
+**AIPAP turns a PCM16 WAV file into a reproducible record of what a machine can measure in the signal.** Run the same profile on the same bytes and you can compare the resulting JSON and SHA-256 digest across runs. The Python reference runs offline using only the standard library.
 
-The project starts from a simple premise:
+[Quick start](#quick-start) · [Three music studies](#the-musical-invariant) · [Verification](#what-verification-establishes) · [Specification](spec/AIPAP-MULTIRES-v0.2.md) · [Roadmap](ROADMAP.md)
 
-> Audio information does not have to be represented only as something a human ear can hear.
-
-A machine can inspect waveform structure, complex spectral structure, phase, transients, timing, channel relationships, learned codec tokens, visual projections, haptic projections, and human perceptual reports as separate but related views of the same source.
-
-## Core invariant
-
-AIPAP separates epistemic layers:
-
-```text
-L0  source / physical signal encoding
-L1  deterministic acoustic observation
-L2  learned tokenization
-L3  semantic interpretation
-L4  human subjective or experimental report
-```
-
-The governing rule is:
-
-```text
-L0 != L1 != L2 != L3 != L4
-```
-
-No layer may silently promote itself into another.
-
-A neural token is not the waveform. A deterministic spectrum is not subjective hearing. A semantic label is not a measured physical property. A human report is not automatically universal perception.
-
-## Current status: v0.2.0 multi-resolution L1
-
-AIPAP currently implements two deterministic Layer-1 profiles.
-
-### Frozen v0.1 short reference
-
-```text
-qsol-map-fixed-fft-v0.1
-```
-
-This published profile remains unchanged:
-
-- strict PCM16 RIFF/WAVE input;
-- 256-sample frames with 128-sample hops;
-- exact integer triangular window;
-- frozen Q15 complex twiddles;
-- exact unbounded-integer Python FFT reference;
-- independent source, PCM, complex-matrix, power-matrix, and percept commitments;
-- frozen end-to-end golden vector.
-
-### v0.2 multi-resolution reference
-
-```text
-qsol-map-multiresolution-v0.2
-```
-
-v0.2 imports the frozen v0.1 evidence and adds:
-
-- `qsol-map-fixed-fft-1024-v0.2`, a deterministic 1024-sample / 512-hop long-window reference;
-- separate long complex-matrix and power-matrix commitments;
-- exact represented-frequency support up to source Nyquist;
-- authored `[0,20 kHz)`, `[20,40 kHz)`, and `[40 kHz,Nyquist]` power regions;
-- **no psychoacoustic low-pass filter**;
-- deterministic short-frame energy-rise transient candidates;
-- exact pairwise channel relationships without downmixing;
-- optional full short+long canonical NDJSON spectral sidecars;
-- strict sidecar ordering, arithmetic, matrix-commitment, receipt, and reconstructed-evidence verification;
-- a frozen v0.2 golden percept vector.
-
-The complete identity-bearing quarter-wave Q15 table, full-table reconstruction rule, and long FFT algorithm are published in `spec/AIPAP-MULTIRES-v0.2.md`. Section 4.1 specifies ten-bit input reversal, all ten radix-2 stages, twiddle scheduling, exact scaled butterflies and retained-bin ordering, with no per-stage division or final normalization. An executable specification regression compares complete coefficient rows against the implementation.
-
-The compact verifier bounds long/transient energies by source-sized PCM16/window maxima, checks short-source integer realizability, and requires the complete channel Gram matrix to be positive semidefinite with rank no greater than the source frame count. It derives **per-bin coefficient divisors** from the frozen integer butterfly graph, applying them to every event and to multi-event aggregate power sums. Every event's total and weighted power also retain the appropriate sum divisors.
-
-The v0.2 packet remains Layer 1. It does not introduce neural tokens or semantic music interpretation.
-
-## Why two spectral resolutions?
-
-The v0.1 short transform provides finer temporal sampling:
-
-```text
-frame = 256 samples
-hop   = 128 samples
-bins  = 0..128
-```
-
-The v0.2 long transform adds finer frequency-bin spacing:
-
-```text
-frame = 1024 samples
-hop   = 512 samples
-bins  = 0..512
-```
-
-Both use exact integer triangular windows, frozen Q15 twiddle tables, and exact Python integer arithmetic in the reference path.
-
-AIPAP deliberately keeps both resolutions rather than pretending one analysis scale captures every relevant structure.
-
-## High-sample-rate observation
-
-For sample rate `f_s`, long bin `k` represents the exact rational frequency:
-
-```text
-f_k = k * f_s / 1024
-```
-
-v0.2 retains all represented bins through source Nyquist. It does not discard represented content above conventional human-audible ranges merely because a human listener may not hear it.
-
-That does **not** mean a high sample rate proves the microphone, ADC, source medium, or previous processing chain captured physically valid ultrasonic information. AIPAP observes the supplied sampled signal under its declared contract.
-
-## Deterministic transient candidates
-
-v0.2 derives transient candidates from consecutive frozen v0.1 short-frame energies. A frame is a candidate when:
-
-```text
-current > previous
-and
-2 * current >= 3 * previous
-```
-
-The rule identifier is `energy-rise-3-over-2-v0.2`. A rise from zero previous energy has `rise_ratio: null`; finite numerator/denominator objects require a nonzero previous energy.
-
-Energies and summaries obey source-sized short-window PCM16 bounds. Fewer than two short frames produce no transition and zero totals. Complete reported candidate sets fix both sum and maximum exactly. Every omitted candidate beyond the 16 reported entries contributes a positive integer delta.
-
-The reported list is the exact descending-delta/ascending-frame top-16 prefix. An omitted candidate may tie the weakest reported delta only at a later frame. Known neighboring reported energies constrain omitted candidate eligibility in mixed and all-candidate sets, including an exact delta when both energies are known. Enough eligible frames and positive mass must exist.
-
-A maximum stronger than the strongest reported candidate must belong to a non-candidate transition, honor known adjacent energies and the strict non-candidate threshold, and fit the unreported positive mass. Total unreported mass also fits the summed transition capacities after exactly the declared omitted-candidate count of feasible candidate-cap replacements. These are necessary compact checks, not complete reconstruction of the shared short-energy chain. Specification sections 7 and 7.1 define the arithmetic.
-
-One/two-sample short tails require energies `x^2` or `x^2+4*y^2` for signed PCM16 integers. The same energy checks apply to long mono/multichannel windows and tails. Shared tail samples also constrain their contribution to the preceding overlapping frame, with bounded exact feasibility checks for small non-overlap remainders.
-
-If every covering long-event energy in a channel is zero, the strictly positive window weights prove all source samples are zero. Its transient count/list and both summary values must then be zero/empty.
-
-This is an authored deterministic signal event, not equivalence to human onset perception.
-
-## Channel relationships
-
-AIPAP never implicitly downmixes canonical input. For every pair `i<j`, v0.2 records exact dot product and sign, channel sums of squares, difference/sum energies, and zero-lag correlation squared when both channel energies are nonzero.
-
-The complete channel Gram matrix must be positive semidefinite and of rank no greater than the source frame count. These real-vector conditions alone do not prove PCM16 integer realizability. Complete two-, three- and four-frame multichannel sources additionally require one shared signed PCM16 assignment reproducing every Gram entry, long-window energy, endpoint power and reported DC/Nyquist sign. Separate pairwise witnesses are insufficient.
-
-For a complete one-sample source, the reported DC coefficient divided by `32768^10` fixes the sole signed sample. Its energy and every relationship dot product must match those signed samples.
-
-For complete two-sample sources, scaled endpoints obey `D=x+2*y`, `N=x-2*y` and `D^2+N^2=2*windowed_energy`. Acceptance additionally requires exact `x=(D+N)/2`, `y=(D-N)/4`, signed PCM16 bounds and the same energy/endpoint-compatible witness for all multichannel Gram products. Mono sources cannot bypass this witness check.
-
-For complete three- and four-frame multichannel sources, specification section **8.2** defines the bounded endpoint-derived solver. With a fourth sample t (zero for three frames), it uses:
-
-```text
-E = x^2+y^2+z^2+t^2
-W = x^2+4*y^2+9*z^2+16*t^2
-A = (D+N)/2 = x+3*z
-B = (D-N)/4 = y+2*t
-(x-3*z)^2 = 2*(W-4*y^2-16*t^2)-A^2
-```
-
-For four frames it enumerates bounded signed PCM16 t, derives y, and recovers x/z by exact square/divisibility checks. For three frames t=0 gives at most eight candidates. Reported endpoint signs constrain the candidates before one joint Gram assignment is accepted; only omitted endpoints allow a choice of sign.
-
-Three-frame mono has no source-energy Gram diagonal, but still requires a signed PCM16 triple matching W, both endpoint powers and every reported endpoint sign using section 8.1's at-most-eight candidates.
-
-These complete-source checks do not apply endpoint aggregates to tails of longer recordings and do not verify unreported coefficients, matrix/source commitments or arbitrary-length waveform realizability. Full sidecars provide reconstructed evidence. Signal relationships are not speaker geometry, direction-of-arrival or subjective stereo width.
-
-## Optional full spectral sidecar
-
-The compact percept commits to full matrices without embedding every coefficient. The optional schema is:
-
-```text
-qsol-map-spectral-sidecar-v0.2
-```
-
-Canonical NDJSON contains one header, every frozen short-profile row, every long-profile row, then one receipt trailer. Every coefficient is encoded as:
-
-```json
-["real", "imag", "power"]
-```
-
-with exact decimal strings and verified `power=real^2+imag^2`.
-
-The verifier checks canonical UTF-8/LF bytes before text translation, exact typed header/positions, deterministic row order, coefficient arithmetic, record/receipt hashes, and reconstructed matrix commitments. It inverts both profiles to PCM16 with overlap/window/tail checks, requires one shared waveform, verifies the interleaved PCM digest, rebuilds frozen-v0.1 identity, and reconstructs long events, transients and channel relationships. Missing, extra, malformed or decode-failed records are rejected, including errors after a valid trailer.
-
-Seekable inputs, including StringIO, must start at logical zero; nonzero positions are rejected without consumption or rewinding. Explicit record iterables are the complete supplied sequence, not evidence about previously discarded content. Non-seekable binary-backed inputs remain supported. StringIO verification with newline=None is rejected because it may already have erased CRLF; explicit newline="" and newline="\n" remain supported.
-
-The public writer validates PCM16Wave metadata, immutable dimensions and plain PCM16 samples, then recomputes the actual interleaved sample digest in bounded chunks before rebuilding analysis or touching output. The rebuilt v0.2 envelope must match exactly. Destinations must be empty, seekable and at zero, and output must preserve exact UTF-8/LF bytes. Original RIFF bytes are not retained by PCM16Wave, so this check does not recompute the separate `source_sha256` or authenticate the recording.
-
-Legal partial writes are completed before a receipt is returned. Invalid/stalled write counts or destination errors prevent success; partial output may remain. This is not a rollback or durable-storage guarantee. Verification uses bounded temporary spools rather than complete in-memory spectral matrices or unbounded waveforms.
+The current **v0.2.0** reference measures spectra at two time scales, detects short rises in energy and compares channels without downmixing. It calls the resulting record a **percept**. A percept can tell you where energy rose in a recording. Identifying a banjo, describing a mood or asking what a listener heard requires different evidence.
 
 ## Quick start
 
-No third-party Python packages are required.
+### Reproduce a known result
 
-### Frozen v0.1
+Run these commands in Bash from the repository root. The example uses Python 3.12 and `uv`. If you already have Python installed, you can replace `uv run --no-project python` with `python3`.
 
-```bash
-python3 -m aipap analyze input.wav -o percept-v01.json
-python3 -m aipap verify percept-v01.json
-```
-
-### v0.2
+This creates the [v0.2 test signal](tests/test_multiresolution.py) in a fresh temporary directory. It needs no music download, microphone or model weights.
 
 ```bash
-python3 -m aipap analyze-v0.2 input.wav -o percept-v02.json
-python3 -m aipap analyze-v0.2 input.wav -o percept-v02.json --sidecar spectral-v02.ndjson
-python3 -m aipap verify-v0.2 percept-v02.json
-python3 -m aipap verify-sidecar-v0.2 percept-v02.json spectral-v02.ndjson
+demo=$(mktemp -d)
+uv run --no-project python - "$demo/fixture.wav" <<'PY'
+import struct
+import sys
+import wave
+
+samples = [((i * 53 + 17) % 4093) - 2046 for i in range(1408)]
+with wave.open(sys.argv[1], "wb") as out:
+    out.setparams((1, 2, 96000, 0, "NONE", "not compressed"))
+    out.writeframes(struct.pack("<1408h", *samples))
+PY
+
+uv run --no-project python -m aipap analyze-v0.2 "$demo/fixture.wav" -o "$demo/percept.json"
+uv run --no-project python -m aipap verify-v0.2 "$demo/percept.json"
 ```
 
-Output aliases are rejected before writes, including input/stdout collisions and filesystem case/Unicode-normalization equivalence. The CLI reserves nontruncating regular-file handles before analysis, checks their identities and revalidates their paths, then writes through held descriptors instead of reopening replacement paths. This is not an atomic multi-file transaction.
-
-## Strict input boundary
-
-The canonical adapter accepts little-endian RIFF/WAVE, uncompressed PCM format 1 with exact 16-byte `fmt ` chunks, signed 16-bit samples, 1 to 8 channels, sample rates from 1 Hz through 768 kHz, and nonempty complete PCM frames.
-
-It performs no hidden resampling, normalization, channel mixing, filtering, dithering, mastering or metadata-derived signal transformation. Unsupported or malformed inputs fail closed.
-
-## Canonical verification
-
-Identity-bearing JSON remains float-free and large exact observations are canonical decimal strings. Untrusted decimals are length-bounded before conversion; negative zero is rejected. Boolean values cannot stand in for schema integers, despite Python's ordinary `False==0` and `True==1` equality.
-
-### Transform divisibility versus single-row square checks
-
-The frozen butterfly schedule derives **per-bin coefficient divisors** by exact integer propagation: multiplication scales a divisor by the absolute Q15 factor, and sums/differences take the gcd. Every event's reported real/imag components must satisfy their divisors. With `g[k]=gcd(D_real[k]^2,D_imag[k]^2)`, every aggregate bin, including **multi-event** sums, must be divisible by g[k]. Each event denominator must be divisible by `gcd(g[k])`, which is **`2^64`** for the frozen transform, and each numerator by `gcd(k*g[k])`. Transferring one unit between event totals does not preserve these necessary conditions.
-
-Divisibility survives summation. Perfect-square and two-square restrictions do not. Only single-event aggregate powers receive the bounded two-square filter and exact endpoint squares with roots divisible by `32768^10`. Multi-event endpoints need not be squares, but still obey their power divisor. These checks do not constitute complete large-integer factorization or a full waveform proof. See specification section 4.2.
-
-Reported one-event endpoint signs obey source-tail even/odd window congruences and energy parity. Endpoint magnitude M obeys `M^2<=a*W`; equality forces a constant or alternating-constant windowed vector that must divide by each window weight into signed PCM16 samples and reproduce both endpoints and energy.
-
-### Joint selected/omitted power
-
-Fully selected bins have aggregate exactly equal to summed selected powers, counting zero selections. Other bins can contain additional power within each event's tie-aware cutoff: an earlier omitted bin must be strictly weaker than the weakest selected component, while a later bin may tie.
-
-Independent bin caps are not sufficient. Residual event totals and residual aggregate bins must admit one nonnegative integer event-by-bin allocation, excluding selected cells and respecting cutoff capacities. Integer max-flow checks this condition. It does not prove each allocated cell is a realizable transform power or certify the complete waveform.
-
-Each event centroid separately obeys `K<=N<=K+512*(D-S)`, where S/K are selected total/weighted power and D/N are denominator/numerator. Event totals also agree with aggregate total and weighted power. These moment constraints do not claim that a residual max-flow simultaneously realizes every event moment.
-
-Transient arithmetic, deterministic cutoffs, known-neighbor eligibility, classification-aware mass capacity, short-source signed Gram witnesses and the exact all-zero cross-resolution rule remain independently required. Recomputing an outer digest does not waive contradictory evidence. Full sidecar verification separately reconstructs and binds actual PCM samples.
-
-## Golden vectors
-
-The regression suite protects the frozen v0.1 percept SHA-256:
-
-```text
-e7ec380529d01790981e819bf5f33f8c251a6c89caafe19458b9053ae573b49c
-```
-
-and v0.2 multi-resolution percept SHA-256:
+The verifier prints the fixture’s **percept SHA-256**.
 
 ```text
 c167694d60661ceac1d01d6504cbd8b5db77286ce09b28a342629b03046735d7
 ```
 
-The separately frozen sidecar receipt is also regression-protected. Fixtures are defined in the suite. A released profile's golden identity must not change silently.
+This digest covers the canonical percept core with a version-specific prefix. The WAV file, PCM samples and JSON file each have their own byte representation. Running `sha256sum` on the JSON file will give a different result.
 
-## Tests
+### Analyse your own recording
 
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-Coverage includes frozen v0.1/v0.2/sidecar identities, repeated byte-identical analysis, represented high-frequency retention, zero onsets, exact relationships, malformed input, CLI and sidecar round trips, output alias protection and checkout benchmark execution.
-
-Adversarial verification tests recompute hashes around contradictory observations. Coverage includes every-event and multi-event divisibility, event denominator/numerator transfers, endpoint equality cases, signed PCM16 limits, omitted endpoint signs, exact three/four-frame joint Gram witnesses, exhaustive small energy/endpoint domains, top-K ties, joint residual allocations, transient adjacency/capacity and the zero cross-resolution state. Independent pairwise witnesses cannot substitute for one shared assignment.
-
-Sidecar tests cover reconstructed-evidence contradictions, Boolean positions, stale sample commitments, malformed direct wave objects, canonical LF before translation, stream starts, partial-write completion and failed-write receipts. Executable specification tests compare the normative long FFT with complete reference coefficient rows.
-
-## Benchmarking and optimization
-
-AIPAP follows `QSOLKCB/OPT`: correctness outranks speed, reference behavior remains available, and performance claims stay local to measured environments.
-
-The environment-scoped benchmark runs directly from a checkout:
+Use a short clip first. Replace `input.wav` with your file and choose fresh output paths.
 
 ```bash
-python3 scripts/benchmark_v02.py
+uv run --no-project python -m aipap analyze-v0.2 input.wav -o percept.json
+uv run --no-project python -m aipap verify-v0.2 percept.json
 ```
 
-It records runtime/toolchain context and deterministic percept identity. It is **not** a CI performance gate and does not establish a portable speedup.
+The [WAV reader](aipap/wav.py) accepts little-endian RIFF/WAVE, uncompressed PCM format 1, an exact 16-byte `fmt ` chunk, signed 16-bit samples, 1–8 channels and sample rates from 1 to 768,000 Hz. Supply at least one complete sample frame. The reader rejects unsupported formats and preserves the sample rate, channel data and levels.
 
-## Musical invariants
+For an MP3, decode it explicitly before analysis. This optional step requires FFmpeg. Retain the original file, decoder version and decoded WAV if you need to reproduce the result.
 
-[Three paired audio studies](research/musical_invariants/README.md) examine NGC 3603, *Pursuit Night* and *Ride On*. The archive separates six verified L1 packet identities from exploratory tests of waveform similarity, pitch and timing. It includes counterexamples, source links and an offline replay procedure. The optional comparisons leave the reference profiles and CLI unchanged.
-
-## Research lineage
-
-The architecture draws on:
-
-- **QSOLKCB/SONIFICATION**: receiver-neutral committed events, deterministic ordering, acyclic receipts, and claim boundaries;
-- **QSOLKCB/SPECTRAL**: deterministic DSP, WAV/PCM handling, spectral views, provenance, and cross-modal signal experiments;
-- **QSOLKCB/E8_MUSIC v1.1.0**: canonical observation contracts, source-to-signal identity chains, executable conformance, and formal-assurance boundaries;
-- **QSOLKCB/OPT**: correctness-preserving optimization patterns for tests, DSP, invariant reuse, parallel work, and future Lean CI.
-
-Neural-codec architectural reference:
-
-> Neil Zeghidour, Alejandro Luebs, Ahmed Omran, Jan Skoglund, Marco Tagliasacchi, *SoundStream: An End-to-End Neural Audio Codec*, arXiv:2107.03312.
-
-SoundStream demonstrates learned embeddings and residual vector quantization. AIPAP reserves such learned representation for a future **L2 receiver**, separately identified from deterministic L1 evidence.
-
-No SoundStream code, model weights, or codebooks are included.
-
-## Research direction
-
-```text
-                  canonical audio source
-                           |
-                           v
-              L1 deterministic observation
-                 /                   \
-                /                     \
-       short + long spectra       future learned encoder
-       transient/channel data             |
-       optional full sidecar               v
-                |                          RVQ
-                |                           |
-                |                           v
-                |                    L2 token stream
-                |                           |
-                +------------+--------------+
-                             |
-                             v
-                        L3 semantics
-                             |
-                             v
-                       L4 human reports
+```bash
+ffmpeg -n -i input.mp3 -vn -c:a pcm_s16le -bitexact input.wav
 ```
 
-See:
+## The musical invariant
 
-- [ROADMAP.md](ROADMAP.md)
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [docs/CLAIM_BOUNDARIES.md](docs/CLAIM_BOUNDARIES.md)
-- [spec/AIPAP-MULTIRES-v0.2.md](spec/AIPAP-MULTIRES-v0.2.md)
+**What survives when a sonification becomes a song?** Trent Slade supplied three pairs of recordings. We verified six compact v0.2 percepts, one for each complete source and one for the equal-length opening of each finished song. Separate exploratory scripts compared the waveforms, pitch patterns and timing.
 
-## Claim boundary
+| Recording | What to look for | What limited the result |
+|---|---|---|
+| [NGC 3603 → *test*](https://suno.com/s/CHvVOCY5yUSNqBwo) · [data](research/musical_invariants/ngc.json) | A 496.14 Hz source peak sits close to the song’s 495 Hz peak. | Five of 24 pitch shifts matched or beat the original overlap count. |
+| [*Pursuit Night*](https://www.youtube.com/watch?v=LrFE0bzP0VE&t=7s) · [data](research/musical_invariants/pursuit.json) | At 7.34–10.77 s, the song follows the source’s approximate A–C–D rise at a faster pulse. | The phrase was chosen after listening. The fourth pass weakens the middle-note match. |
+| [*Ride On*](https://www.youtube.com/watch?v=h46VPcjxUVs) · [data](research/musical_invariants/ride.json) | Only one of 119 alternative block orders matched or beat the original upper-band timing score. | Trimming ten seconds from each end of the source raised that count to 30. |
 
-AIPAP does **not** claim that an AI has subjective auditory experience. It does not equate spectral analysis with human hearing, represented ultrasonic bins with verified physical ultrasonic capture, learned tokens with physical truth, or semantic labels with objective properties of music.
+The strongest local resemblance was in *Pursuit Night*. These three examples leave open whether any particular musical structure reliably survives generation. The optional scripts use floating-point calculations and explicit channel averaging for some comparisons. Those estimates stay outside the deterministic percept.
 
-The compact percept and spectral sidecar are observation records under versioned contracts, not replacements for the source waveform and not proofs of scientific validity.
+[Read the studies and replay instructions](research/musical_invariants/README.md) · [Inspect the timing controls](research/musical_invariants/timing.json) · [Check the recovered ETQ-303 deposit](research/musical_invariants/README.md#recovered-etq-303-deposit)
 
-## Licence
+You can inspect the public tables and run the standard tests without audio. Full replay needs the six original files. The archive includes hashes and selected measurements. It excludes recordings, complete percepts and spectral sidecars.
 
-Apache License 2.0. Copyright 2026 Trent Slade / QSOL-IMC.
+## What verification establishes
+
+| Question | Evidence to use |
+|---|---|
+| Did I receive the same WAV file? | Compare the SHA-256 of the file with a trusted `percept.source.wav_sha256`. |
+| Are the interleaved sample bytes identical? | Compare `percept.source.pcm_s16le_sha256`. Check sample rate and channel count separately. |
+| Is the compact record internally consistent? | `verify-v0.2` checks the schema, arithmetic constraints and percept digest. |
+| Do the full spectra reconstruct the same samples at both resolutions? | `verify-sidecar-v0.2` reconstructs the PCM, compares its digest and rebuilds the reported observations. |
+
+A compact packet contains hashes of the full complex and power matrices. Some coefficients are omitted. Compact verification alone cannot establish that every omitted value came from a realisable waveform. Neither verification path authenticates the recording’s origin or establishes how a person experienced it.
+
+### Verify a full spectral sidecar
+
+**Treat a full sidecar like the recording itself.** It carries enough information to recover the PCM samples and can be much larger than the WAV. Run this in the same shell as the quick start so that `$demo` still points to the small fixture.
+
+```bash
+uv run --no-project python -m aipap analyze-v0.2 "$demo/fixture.wav" \
+  -o "$demo/full.json" --sidecar "$demo/spectra.ndjson"
+uv run --no-project python -m aipap verify-sidecar-v0.2 "$demo/full.json" "$demo/spectra.ndjson"
+cmp "$demo/percept.json" "$demo/full.json"
+```
+
+The verifier reconstructs the samples internally and prints the same percept digest as before. A silent `cmp` with exit status zero confirms that requesting a sidecar left the compact packet byte-identical.
+
+<details>
+<summary>Sidecar format, reconstruction and output safety</summary>
+
+The `qsol-map-spectral-sidecar-v0.2` stream contains a header, all short rows, all long rows and a receipt trailer. Each UTF-8 NDJSON record ends in one LF byte. Each coefficient is a triple of decimal strings `["real","imag","power"]` satisfying `power = real² + imag²`.
+
+The verifier checks positions, order, arithmetic, matrix hashes and receipts. It inverts both transforms, checks overlapping windows and padded tails, and requires one shared PCM16 waveform. It then checks the PCM digest, frozen short percept, long events, transients and channel relationships. RIFF metadata cannot be recovered from PCM alone.
+
+The v0.2 CLI rejects aliases between its input, packet and sidecar. It writes through reserved file handles. A failed multi-file write can leave partial output. For stream positions, newline handling, partial writes and writer validation, see [sections 11–12 of the specification](spec/AIPAP-MULTIRES-v0.2.md#11-optional-full-spectral-sidecar).
+
+</details>
+
+## How AIPAP measures sound
+
+The short transform samples changes more often. The long transform separates frequency bins more finely. Both use integer triangular windows, fixed Q15 twiddle tables and exact Python integer arithmetic.
+
+| Transform | Window | Hop | Retained bins | Bin spacing at 48 kHz |
+|---|---:|---:|---:|---:|
+| Frozen v0.1 short | 256 samples | 128 samples | 0–128 | 187.5 Hz |
+| v0.2 long | 1,024 samples | 512 samples | 0–512 | 46.875 Hz |
+
+The v0.2 profile `qsol-map-multiresolution-v0.2` carries forward the v0.1 percept and matrix hashes and adds `qsol-map-fixed-fft-1024-v0.2`. The original `qsol-map` identifiers preserve compatibility with earlier records.
+
+- **Frequency support.** Long bin `k` represents `k × sample_rate / 1024` Hz. All represented bins through Nyquist are retained. The packet groups power below 20 kHz, from 20 to below 40 kHz, and from 40 kHz through Nyquist where available. Sample rate alone cannot establish the physical bandwidth of a recording chain.
+- **Energy rises.** A short frame qualifies when `current > previous` and `2 × current >= 3 × previous`. A rise from zero has a null ratio. The packet counts qualifying transitions and lists up to 16 of the strongest. A sustained sound can trigger this rule repeatedly.
+- **Channel relationships.** Each pair retains signed dot products, channel energies, sum and difference energies, and squared zero-lag correlation when defined. These describe relationships between sample sequences. Spatial position and perceived width need further evidence.
+
+<details>
+<summary>Compact verifier rules for implementers</summary>
+
+The [v0.2 specification](spec/AIPAP-MULTIRES-v0.2.md) defines the exact FFT schedule and table reconstruction in sections 4–4.1. Identity-bearing JSON excludes floats. Large integers use bounded canonical decimal strings. The verifier rejects negative zero and Boolean values in integer fields.
+
+**Transform constraints.** Section 4.2 derives per-bin coefficient divisors from the frozen butterfly graph. These constrain reported real and imaginary components, aggregate power including multi-event sums, and the event total and weighted power. The total-power divisor is `2^64`. Exact endpoint square checks and the bounded two-square filter apply to single-event aggregates. Divisibility also survives summation.
+
+**Omitted power.** Section 5.1 requires one joint allocation of residual power across events and bins after accounting for selected cells, deterministic ties and cutoff capacities. Integer max-flow checks feasibility. Separate bounds constrain each event’s spectral centroid.
+
+**Transient consistency.** Sections 7–7.1 check frame bounds, ties, adjacent energies, omitted-candidate capacity and total positive energy changes. If every covering long frame has zero energy, all short-frame transient summaries must also be empty or zero.
+
+**Channel consistency.** The complete Gram matrix must be positive semidefinite with rank at most the source frame count. Short sources also require signed PCM16 samples consistent with their endpoint and energy evidence. Section 8.2 requires a shared assignment across channels for complete three- and four-frame sources. Separate pairwise solutions cannot establish that joint assignment. Sections 8–8.1 cover the shorter cases and the mono three-frame check.
+
+</details>
+
+## From measurements to meaning
+
+AIPAP keeps five kinds of evidence separate. Each answers a different question.
+
+| Layer | Question | Current scope |
+|---|---|---|
+| L0 · Source | Which bytes and samples did we receive? | WAV and PCM identities, rate and channel count |
+| L1 · Acoustic observation | What does the specified analysis measure? | Implemented v0.1 and v0.2 profiles |
+| L2 · Learned representation | How does a particular model encode the signal? | Planned receiver with separate model and token identities |
+| L3 · Interpretation | What instrument or musical pattern might explain it? | External interpretation |
+| L4 · Human report | What did a listener report under stated conditions? | Separate listening evidence |
+
+AIPAP makes no claim that an AI has subjective auditory experience. A future learned receiver could follow work such as [SoundStream](https://arxiv.org/abs/2107.03312). The repository includes no learned codec, model weights or codebooks.
+
+[Architecture](docs/ARCHITECTURE.md) · [Claim boundaries](docs/CLAIM_BOUNDARIES.md) · [Guide for AI assistants](README4AI.md) · [Roadmap](ROADMAP.md)
+
+## Tests and compatibility
+
+Run the reference suite and the local benchmark from the repository root.
+
+```bash
+uv run --no-project python -m unittest discover -s tests -v
+uv run --no-project python scripts/benchmark_v02.py
+```
+
+The suite covers golden vectors, replay, malformed inputs, contradictory evidence, sidecar reconstruction, output aliases and the published research tables. The benchmark records the environment, timings and percept hash for a generated fixture. Timings apply to that environment.
+
+<details>
+<summary>Frozen v0.1 commands and regression hashes</summary>
+
+The original profile `qsol-map-fixed-fft-v0.1` remains available for existing records.
+
+```bash
+uv run --no-project python -m aipap analyze input.wav -o percept-v01.json
+uv run --no-project python -m aipap verify percept-v01.json
+```
+
+The fixtures use different signals. Each digest belongs to its own test input.
+
+| Fixture | Expected percept SHA-256 |
+|---|---|
+| [v0.1 · 384 samples at 48 kHz](tests/test_analysis.py) | `e7ec380529d01790981e819bf5f33f8c251a6c89caafe19458b9053ae573b49c` |
+| [v0.2 · 1,408 samples at 96 kHz](tests/test_multiresolution.py) | `c167694d60661ceac1d01d6504cbd8b5db77286ce09b28a342629b03046735d7` |
+
+[Core specification v0.1](spec/AIPAP-CORE-v0.1.md) · [Multi-resolution specification v0.2](spec/AIPAP-MULTIRES-v0.2.md)
+
+</details>
+
+## Research lineage and citation
+
+[QSOL-IMC](https://qsol-imc.com/) connects three parts of this investigation. [SONIFICATION](https://github.com/QSOLKCB/SONIFICATION) defines reproducible symbolic events and mappings. AIPAP measures the supplied recordings. [INVARIANT](https://github.com/QSOLKCB/INVARIANT) provides a method for testing which properties survive a stated transformation.
+
+The implementation also draws on [SPECTRAL](https://github.com/QSOLKCB/SPECTRAL) for signal processing, [E8_MUSIC](https://github.com/QSOLKCB/E8_MUSIC) for source-to-signal provenance and [OPT](https://github.com/QSOLKCB/OPT) for correctness-preserving optimisation.
+
+For research use, cite [AIPAP](CITATION.cff) and include the revision, profile identifier and percept SHA-256 used in your experiment.
+
+© 2026 Trent Slade / QSOL-IMC · [Apache License 2.0](LICENSE)
