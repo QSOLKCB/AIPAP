@@ -1,0 +1,5 @@
+Listen to the four anonymous sources and four anonymous songs in this block.
+For each song name at most one plausible source ID, or abstain. Give candidate
+phrase boundaries in seconds, perceived rhythm and instrument interpretations,
+possible time or pitch changes and alternative explanations. Explicitly
+distinguish listening impressions from measurements. Do not infer provenance.

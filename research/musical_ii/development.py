@@ -33,7 +33,7 @@ def selected_phrases():
     return observations
 
 
-def study(folder):
+def inputs(folder):
     sources, songs, ids = {}, {}, {}
     for k in CASES:
         record = load(ARCHIVE / (k + ".json"))
@@ -44,6 +44,11 @@ def study(folder):
                 table[k], sha = opening(data)
             ids[k + "-" + role] = dict(original=item["sha256"],
                                        decoded=item["decoded_pcm_sha256"], derived=sha)
+    return sources, songs, ids
+
+
+def study(folder):
+    sources, songs, ids = inputs(folder)
     results = block(sources, songs)
     for trial in results.values():
         trial["descriptive"] = summarize([dict(source=k, scores=q["scores"])
