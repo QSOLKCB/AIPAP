@@ -1,0 +1,146 @@
+{
+  "case": "ngc",
+  "source": {
+    "file": "NGC3603_E8_Fractal_Sonification.wav",
+    "sha256": "206155eb4da838541446096ff79a6e5c987f4c2fff3cf7b3b9af43650628a03a",
+    "decoded_wav_sha256": "206155eb4da838541446096ff79a6e5c987f4c2fff3cf7b3b9af43650628a03a",
+    "decoded_frames": 1344000,
+    "decoded_pcm_sha256": "b71400d0fc7bad940be0d010b464b67f8e43d161add98fc365bc9655f5fd141c",
+    "packet_wav_sha256": "206155eb4da838541446096ff79a6e5c987f4c2fff3cf7b3b9af43650628a03a",
+    "packet_pcm_sha256": "b71400d0fc7bad940be0d010b464b67f8e43d161add98fc365bc9655f5fd141c",
+    "percept_sha256": "8463fd3bab885c381ab4f70d340d3f20512be4582f24d2d6cf7aa0bad8ccc182",
+    "energy_rise_candidates": [
+      3230,
+      3225
+    ],
+    "channel_gram": {
+      "difference_sum_squares": "12008852444",
+      "dot_product": "22473290349891",
+      "dot_product_sign": 1,
+      "left_channel": 0,
+      "left_sum_squares": "21962044250006",
+      "right_channel": 1,
+      "right_sum_squares": "22996545302220",
+      "sum_sum_squares": "89905170252008",
+      "zero_lag_correlation_squared": {
+        "denominator": "505051145524623242506813320",
+        "numerator": "505048779150503945203711881"
+      }
+    }
+  },
+  "song": {
+    "file": "test.mp3",
+    "sha256": "5e39774ebb0e13feabe2269e15f03ea5cfb8f2be9d3d238a2189b366476207dc",
+    "decoded_wav_sha256": "31febb7e4aca69128ca8ca668567358892841696a357adb37e1dffa2e244ce88",
+    "decoded_frames": 11366400,
+    "decoded_pcm_sha256": "020da6d41fce8cf72e208b46dc1ac022ce15f50164aafd299d1f9279f2d0097a",
+    "packet_wav_sha256": "c1ea905e802d1ac2310bc08f22578cb358162f109e769b709169d3cc1557695b",
+    "packet_pcm_sha256": "77444917764a4c95541240d9b336c2ca0b82295d75f3ecd0f1459fd617988344",
+    "percept_sha256": "4d094b88ff0aefa7c1b7ba00d523ce0f9f284bb4c76eaf66fef40cfa0c344fe1",
+    "energy_rise_candidates": [
+      2532,
+      2482
+    ],
+    "channel_gram": {
+      "difference_sum_squares": "2307156754692",
+      "dot_product": "7483945865069",
+      "dot_product_sign": 1,
+      "left_channel": 0,
+      "left_sum_squares": "8360508033209",
+      "right_channel": 1,
+      "right_sum_squares": "8914540451621",
+      "sum_sum_squares": "32242940214968",
+      "zero_lag_correlation_squared": {
+        "denominator": "74530087058143957325881789",
+        "numerator": "56009445711283382754374761"
+      }
+    }
+  },
+  "publication": {
+    "suno_share": "https://suno.com/s/CHvVOCY5yUSNqBwo",
+    "suno_id": "6cc6df9c-2522-408e-a8c2-0cf27bd6d2c5",
+    "youtube": null
+  },
+  "exploratory": {
+    "native_waveform": {
+      "left": {
+        "at_zero": 0.007968583047312693,
+        "best_signed": 0.02478340363497394,
+        "start_sample": 6907133,
+        "windows": 10022401
+      },
+      "right": {
+        "at_zero": 0.006421648734329205,
+        "best_signed": -0.02567998923616286,
+        "start_sample": 6549804,
+        "windows": 10022401
+      }
+    },
+    "pitch": {
+      "source_hz": [
+        88.57142857142857,
+        172.67857142857142,
+        496.14285714285717,
+        134.89285714285714,
+        27.0,
+        875.2142857142857,
+        56.714285714285715,
+        103.92857142857143,
+        64.39285714285714,
+        1280.5,
+        59.285714285714285,
+        77.64285714285714,
+        672.5714285714286,
+        555.7857142857143,
+        430.9642857142857,
+        481.4642857142857
+      ],
+      "opening_hz": [
+        495.0,
+        126.0,
+        623.2142857142857,
+        747.7857142857143,
+        900.0,
+        850.0,
+        144.0,
+        123.0,
+        116.89285714285714,
+        1244.107142857143,
+        665.9642857142857,
+        45.82142857142857,
+        369.0357142857143,
+        187.21428571428572,
+        993.75,
+        58.75
+      ],
+      "matches_by_semitone": {
+        "-12": 0,
+        "-11": 0,
+        "-10": 2,
+        "-9": 1,
+        "-8": 0,
+        "-7": 3,
+        "-6": 4,
+        "-5": 2,
+        "-4": 0,
+        "-3": 1,
+        "-2": 1,
+        "-1": 1,
+        "0": 3,
+        "1": 1,
+        "2": 4,
+        "3": 2,
+        "4": 2,
+        "5": 4,
+        "6": 2,
+        "7": 2,
+        "8": 1,
+        "9": 1,
+        "10": 3,
+        "11": 1,
+        "12": 1
+      },
+      "controls_at_least_as_high": 5
+    }
+  }
+}

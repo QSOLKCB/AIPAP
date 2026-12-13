@@ -275,6 +275,10 @@ python3 scripts/benchmark_v02.py
 
 It records runtime/toolchain context and deterministic percept identity. It is **not** a CI performance gate and does not establish a portable speedup.
 
+## Musical invariants
+
+[Three paired audio studies](research/musical_invariants/README.md) examine NGC 3603, *Pursuit Night* and *Ride On*. The archive separates six verified L1 packet identities from exploratory tests of waveform similarity, pitch and timing. It includes counterexamples, source links and an offline replay procedure. The optional comparisons leave the reference profiles and CLI unchanged.
+
 ## Research lineage
 
 The architecture draws on:

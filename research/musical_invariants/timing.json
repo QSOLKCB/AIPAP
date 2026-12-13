@@ -1,0 +1,44 @@
+{
+  "ride": {
+    "full": {
+      "original": 0.051446650329621174,
+      "controls_at_least_as_high": 1,
+      "samples_per_block": 11998,
+      "best_alternative": 0.05539759810803099
+    },
+    "trim10": {
+      "original": 0.04468692697656567,
+      "controls_at_least_as_high": 30,
+      "samples_per_block": 9998,
+      "best_alternative": 0.05583464739242341
+    }
+  },
+  "pursuit": {
+    "full": {
+      "original": 0.038989199759499424,
+      "controls_at_least_as_high": 83,
+      "samples_per_block": 11998,
+      "best_alternative": 0.05817537822104655
+    },
+    "trim10": {
+      "original": 0.04141096309360375,
+      "controls_at_least_as_high": 12,
+      "samples_per_block": 9998,
+      "best_alternative": 0.04712552989086617
+    }
+  },
+  "ngc": {
+    "full": {
+      "original": 0.03372512609984569,
+      "controls_at_least_as_high": 84,
+      "samples_per_block": 11998,
+      "best_alternative": 0.050945774196353245
+    },
+    "trim10": {
+      "original": 0.03627080400022971,
+      "controls_at_least_as_high": 72,
+      "samples_per_block": 9998,
+      "best_alternative": 0.05050797277054606
+    }
+  }
+}
