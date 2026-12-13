@@ -18,8 +18,10 @@ def make_wav(samples):
 
 
 class CliTests(unittest.TestCase):
-    def test_package_version_matches_v02(self):
-        self.assertEqual(aipap.__version__, "0.2.0")
+    def test_package_version_matches_release(self):
+        self.assertEqual(aipap.__version__, "0.3.0")
+        citation = Path(__file__).resolve().parents[1] / "CITATION.cff"
+        self.assertIn(f'version: "{aipap.__version__}"', citation.read_text(encoding="utf-8").splitlines())
 
     def test_analyze_writes_exact_envelope_file(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -54,6 +56,8 @@ class CliTests(unittest.TestCase):
             )
             envelope = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(envelope["schema"], "qsol-map-percept-envelope-v0.2")
+            self.assertEqual(envelope["percept"]["implementation"], "qsol-map-python-reference-0.2.0")
+            self.assertEqual(envelope["percept"]["profile"]["id"], "qsol-map-multiresolution-v0.2")
             self.assertEqual(main(["verify-v0.2", str(output)]), 0)
             self.assertEqual(
                 main(["verify-sidecar-v0.2", str(output), str(sidecar)]),
